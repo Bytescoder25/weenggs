@@ -90,6 +90,8 @@ LOG_LEVEL=info
 ```bash
 psql -U postgres -c "CREATE DATABASE weenggs_db;"
 ```
+If no setup that path in System Variables
+#"C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -d weenggs_db 
 
 ### Step 5 — Run Migrations
 
