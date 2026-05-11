@@ -1,0 +1,23 @@
+node_modules/
+dist/
+coverage/
+
+# Environment — never commit real secrets
+.env
+.env.local
+.env.production
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+
+# Husky
+.husky/_/
