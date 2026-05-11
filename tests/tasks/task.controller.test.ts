@@ -21,6 +21,7 @@ const MOCK_TASK = {
   status: 'pending',
   completed_at: null,
   deleted_at: null,
+  is_deleted: false,
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };

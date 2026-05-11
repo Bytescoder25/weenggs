@@ -7,6 +7,7 @@ export interface Task {
   status: TaskStatus;
   completed_at: Date | null;
   deleted_at: Date | null;
+  is_deleted: boolean;
   created_at: Date;
   updated_at: Date;
 }

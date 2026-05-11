@@ -58,6 +58,8 @@ const options: swaggerJsdoc.Options = {
             description: { type: 'string', nullable: true },
             status: { type: 'string', enum: ['pending', 'in_progress', 'done'] },
             completed_at: { type: 'string', format: 'date-time', nullable: true },
+            deleted_at: { type: 'string', format: 'date-time', nullable: true },
+            is_deleted: { type: 'boolean', example: false },
             created_at: { type: 'string', format: 'date-time' },
             updated_at: { type: 'string', format: 'date-time' },
           },

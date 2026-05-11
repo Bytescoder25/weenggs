@@ -7,14 +7,14 @@ export class TaskService {
     const offset = (page - 1) * limit;
 
     const countResult = await query<{ count: string }>(
-      'SELECT COUNT(*) FROM tasks WHERE deleted_at IS NULL',
+      'SELECT COUNT(*) FROM tasks WHERE is_deleted = false',
     );
     const total = parseInt(countResult.rows[0].count, 10);
 
     const result = await query<Task>(
-      `SELECT id, title, description, status, completed_at, created_at, updated_at
+      `SELECT id, title, description, status, completed_at, deleted_at, is_deleted, created_at, updated_at
        FROM tasks
-       WHERE deleted_at IS NULL
+       WHERE is_deleted = false
        ORDER BY created_at DESC
        LIMIT $1 OFFSET $2`,
       [limit, offset],
@@ -31,9 +31,9 @@ export class TaskService {
 
   async findById(id: number): Promise<Task | null> {
     const result = await query<Task>(
-      `SELECT id, title, description, status, completed_at, created_at, updated_at
+      `SELECT id, title, description, status, completed_at, deleted_at, is_deleted, created_at, updated_at
        FROM tasks
-       WHERE id = $1 AND deleted_at IS NULL`,
+       WHERE id = $1 AND is_deleted = false`,
       [id],
     );
     return result.rows[0] ?? null;
@@ -46,7 +46,7 @@ export class TaskService {
     const result = await query<Task>(
       `INSERT INTO tasks (title, description, status, completed_at)
        VALUES ($1, $2, $3, $4)
-       RETURNING id, title, description, status, completed_at, created_at, updated_at`,
+       RETURNING id, title, description, status, completed_at, deleted_at, is_deleted, created_at, updated_at`,
       [title, description, status, completedAt],
     );
     return result.rows[0];
@@ -69,8 +69,8 @@ export class TaskService {
     const result = await query<Task>(
       `UPDATE tasks
        SET title = $1, description = $2, status = $3, completed_at = $4
-       WHERE id = $5 AND deleted_at IS NULL
-       RETURNING id, title, description, status, completed_at, created_at, updated_at`,
+       WHERE id = $5 AND is_deleted = false
+       RETURNING id, title, description, status, completed_at, deleted_at, is_deleted, created_at, updated_at`,
       [title, description, status, completedAt, id],
     );
     return result.rows[0] ?? null;
@@ -78,7 +78,7 @@ export class TaskService {
 
   async softDelete(id: number): Promise<boolean> {
     const result = await query(
-      `UPDATE tasks SET deleted_at = NOW() WHERE id = $1 AND deleted_at IS NULL`,
+      `UPDATE tasks SET deleted_at = NOW(), is_deleted = true WHERE id = $1 AND is_deleted = false`,
       [id],
     );
     return (result.rowCount ?? 0) > 0;

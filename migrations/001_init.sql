@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
 INSERT INTO users (email, password)
 VALUES (
   'admin@test.com',
-  '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'
+  '$2a$10$t2KyY7UbZjdfiMIbafZbXulxpZzwn1GDc04rcaCMlJh8ryVQ/.upu'
 )
 ON CONFLICT (email) DO NOTHING;
 
@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS tasks (
                  CHECK (status IN ('pending', 'in_progress', 'done')),
   completed_at TIMESTAMPTZ,
   deleted_at   TIMESTAMPTZ,
+  is_deleted   BOOLEAN NOT NULL DEFAULT false,
   created_at   TIMESTAMPTZ DEFAULT NOW(),
   updated_at   TIMESTAMPTZ DEFAULT NOW()
 );
