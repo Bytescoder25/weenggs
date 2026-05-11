@@ -1,6 +1,7 @@
 services:
   api:
     build: .
+    container_name: weenggs_api
     ports:
       - '${PORT:-3000}:3000'
     environment:
@@ -16,9 +17,12 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+    networks:
+      - app-network
 
   db:
     image: postgres:16-alpine
+    container_name: weenggs_db
     environment:
       POSTGRES_DB: weenggs_db
       POSTGRES_USER: postgres
@@ -34,6 +38,13 @@ services:
       retries: 5
     ports:
       - '5432:5432'
+    restart: unless-stopped
+    networks:
+      - app-network
 
 volumes:
   postgres_data:
+
+networks:
+  app-network:
+    driver: bridge

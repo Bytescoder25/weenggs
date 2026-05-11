@@ -9,6 +9,10 @@ jest.mock('../../src/config/database', () => ({
 import { query } from '../../src/config/database';
 const mockQuery = query as jest.MockedFunction<typeof query>;
 
+process.env['JWT_SECRET'] = 'test_secret';
+process.env['JWT_EXPIRES_IN'] = '1d';
+process.env['JWT_REFRESH_EXPIRES_IN'] = '7d';
+
 const service = new AuthService();
 
 const DUMMY_USER = {
@@ -18,20 +22,22 @@ const DUMMY_USER = {
   created_at: new Date(),
 };
 
-process.env['JWT_SECRET'] = 'test_secret';
-process.env['JWT_EXPIRES_IN'] = '1d';
-
 describe('AuthService', () => {
   beforeEach(() => jest.clearAllMocks());
 
   describe('login', () => {
-    it('returns token and user on valid credentials', async () => {
-      mockQuery.mockResolvedValueOnce({ rows: [DUMMY_USER], rowCount: 1 });
+    it('returns token, refreshToken, and user on valid credentials', async () => {
+      // 1st query: user SELECT; 2nd query: refresh_tokens INSERT (from generate)
+      mockQuery
+        .mockResolvedValueOnce({ rows: [DUMMY_USER], rowCount: 1 })
+        .mockResolvedValueOnce({ rows: [], rowCount: 1 });
 
       const result = await service.login({ email: 'admin@test.com', password: 'secret123' });
 
       expect(result).not.toBeNull();
       expect(result!.token).toBeDefined();
+      expect(result!.refreshToken).toBeDefined();
+      expect(result!.refreshToken).toHaveLength(64);
       expect(result!.user.email).toBe('admin@test.com');
       expect((result!.user as Record<string, unknown>)['password']).toBeUndefined();
     });
